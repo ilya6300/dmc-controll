@@ -1,0 +1,31 @@
+:root {
+  --main-blue-1: #2196f3;
+  --mast-blue: #236192;
+  --mast-yellow: #f0b323;
+  --main-gray: #717477ad;
+  /* rgb(57 56 56 / 88%); */
+  --myGrey: rgb(63 68 73 / 83%);
+  --main-bl-gr: #366183;
+  --main-lg-bl: rgb(35 37 40);
+  --main-green: #4fc3a1;
+  --modal_grey: rgb(99 99 99 / 81%);
+  --title_grey: #727272;
+  --error: #df2727;
+  /* Градиенты */
+  --main_blu_blk: linear-gradient(var(--mast-blue), var(--main-lg-bl) 50%);
+  /* Бордер */
+  --lgt-grey-border: 1px solid #0000001f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: "Nunito Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
