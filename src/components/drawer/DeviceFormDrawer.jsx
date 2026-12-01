@@ -56,7 +56,7 @@ export const DeviceFormDrawer = observer(() => {
       onClose={store.closeDrawer}
       title={title}
       titleId="device-drawer-title"
-      w={560}
+      // w={560}
       toolbar={<SideDrawerCloseButton onClick={store.closeDrawer} />}
       footer={
         <Container justify="between" align="center" gap={8}>
@@ -92,7 +92,7 @@ export const DeviceFormDrawer = observer(() => {
         </Container>
       }
     >
-      <Container direction="row" >
+      <Container direction="col" >
         {drawerMode === "create" && (
           <div className="equipment-field-group">
             <span className="equipment-field-label">Тип устройства</span>

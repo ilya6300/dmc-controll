@@ -10,7 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@dmc/ui": "file:../dmc-ui",
+    "@dmc/ui": "git+https://github.com/ilya6300/dmc-ui.git",
     "axios": "^1.8.4",
     "mobx": "^6.13.7",
     "mobx-react-lite": "^4.1.0",
