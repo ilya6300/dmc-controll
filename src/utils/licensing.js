@@ -59,7 +59,8 @@ export function filterAvailableLicences(available = [], registeredClients = []) 
   const registeredPins = new Set(
     (Array.isArray(registeredClients) ? registeredClients : [])
       .map((item) => item?.licence_key)
-      .filter((key) => typeof key === "string" && key.length > 0),
+      .filter((key) => key !== null && key !== undefined && String(key).trim() !== "")
+      .map((key) => String(key)),
   );
 
   return available.filter((lic) => {
@@ -67,7 +68,7 @@ export function filterAvailableLicences(available = [], registeredClients = []) 
     if (lic.client_id !== null && lic.client_id !== undefined && String(lic.client_id).trim() !== "") {
       return false;
     }
-    if (lic.pin && registeredPins.has(lic.pin)) {
+    if (lic.pin !== null && lic.pin !== undefined && registeredPins.has(String(lic.pin))) {
       return false;
     }
     return true;
@@ -98,6 +99,19 @@ export function mergeClientsWithRegistered(clients = [], registeredClients = [],
 }
 
 /**
+ * Возвращает true, если у клиента DMC есть назначенная и не истекшая лицензия.
+ */
+export function hasActiveClientLicence(client) {
+  if (!client || !String(client.licence_key || "").trim()) {
+    return false;
+  }
+  if (client.valid_days !== null && client.valid_days !== undefined) {
+    return Number(client.valid_days) >= 0;
+  }
+  return true;
+}
+
+/**
  * Формирует текст состояния подписки организации MACT.
  */
 export function formatSubscriptionStatus(subscription) {
@@ -109,7 +123,8 @@ export function formatSubscriptionStatus(subscription) {
   }
 
   const { is_valid: isValid, valid_to: validTo, valid_days: validDays } = subscription;
-  const days = typeof validDays === "number" ? validDays : Number(validDays);
+  const hasDays = validDays !== null && validDays !== undefined && validDays !== "";
+  const days = hasDays ? Number(validDays) : NaN;
   const formattedDate = formatDateOnly(validTo);
 
   if (isValid && Number.isFinite(days) && days > 0 && formattedDate) {
@@ -142,13 +157,23 @@ export function formatDateTime(value) {
   return date.toLocaleString("ru-RU");
 }
 
+function normalizeSafeHttpUrl(candidate) {
+  if (typeof candidate !== "string") return null;
+  const trimmed = candidate.trim();
+  if (!trimmed) return null;
+  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith("/")) {
+    return trimmed;
+  }
+  return null;
+}
+
 /**
  * Извлекает URL личного кабинета из ответа `MactPersonalAccountSchema`.
  */
 export function extractPersonalAccountUrl(payload) {
   if (!payload) return null;
   if (typeof payload === "string") {
-    return payload.trim() || null;
+    return normalizeSafeHttpUrl(payload);
   }
   if (typeof payload === "object") {
     const candidate =
@@ -157,9 +182,7 @@ export function extractPersonalAccountUrl(payload) {
       payload.personal_account_url ||
       payload.href ||
       payload.personal_account;
-    if (typeof candidate === "string" && candidate.trim()) {
-      return candidate.trim();
-    }
+    return normalizeSafeHttpUrl(candidate);
   }
   return null;
 }

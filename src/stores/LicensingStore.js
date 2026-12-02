@@ -50,11 +50,13 @@ class LicensingStore {
 
   _searchTimer = null;
   _loadRequestId = 0;
+  _drawerRequestId = 0;
 
   constructor() {
     makeAutoObservable(this, {
       _searchTimer: false,
       _loadRequestId: false,
+      _drawerRequestId: false,
     });
   }
 
@@ -222,6 +224,7 @@ class LicensingStore {
   };
 
   openClientDrawer = async (client) => {
+    const requestId = ++this._drawerRequestId;
     this.drawerOpen = true;
     this.drawerClient = client;
     this.drawerLoading = true;
@@ -231,11 +234,13 @@ class LicensingStore {
 
     try {
       const fresh = await fetchClientById(client.id);
+      if (requestId !== this._drawerRequestId || !this.drawerOpen) return;
       runInAction(() => {
         this.drawerClient = fresh || client;
         this.drawerLoading = false;
       });
     } catch (err) {
+      if (requestId !== this._drawerRequestId || !this.drawerOpen) return;
       runInAction(() => {
         this.drawerError = err.message || "Не удалось загрузить данные клиента";
         this.drawerLoading = false;
@@ -245,8 +250,10 @@ class LicensingStore {
 
   closeDrawer = () => {
     if (this.saving || this.deleting) return;
+    this._drawerRequestId += 1;
     this.drawerOpen = false;
     this.drawerClient = null;
+    this.drawerLoading = false;
     this.drawerError = null;
     this.selectedPin = "";
   };
@@ -334,7 +341,10 @@ class LicensingStore {
 
     try {
       await deleteClients(ids);
-      await this.loadClientsAndRegistered();
+      await Promise.all([
+        this.loadClientsAndRegistered(),
+        this.loadLicencesSnapshot(),
+      ]);
       runInAction(() => {
         this.deleting = false;
         this.deleteConfirm = null;

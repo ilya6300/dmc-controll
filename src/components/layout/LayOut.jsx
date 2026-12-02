@@ -1,6 +1,7 @@
 import React from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Header, Layout, Main } from "@dmc/ui";
+import { EquipmentIcon, LicensingIcon, ProductsIcon } from "../icons/Icons";
 
 export function LayOut() {
   const location = useLocation();
@@ -10,8 +11,23 @@ export function LayOut() {
     {
       key: "equipment",
       label: "Оборудование",
+      icon: <EquipmentIcon />,
       active: location.pathname.startsWith("/equipment"),
       onClick: () => navigate("/equipment"),
+    },
+    {
+      key: "products",
+      label: "Продукция",
+      icon: <ProductsIcon />,
+      active: location.pathname.startsWith("/products"),
+      onClick: () => navigate("/products"),
+    },
+    {
+      key: "licensing",
+      label: "Лицензирование",
+      icon: <LicensingIcon />,
+      active: location.pathname.startsWith("/licensing"),
+      onClick: () => navigate("/licensing"),
     },
   ];
 

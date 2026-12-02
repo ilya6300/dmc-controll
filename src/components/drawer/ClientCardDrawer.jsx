@@ -13,6 +13,7 @@ import {
   decodePcData,
   formatDateOnly,
   formatDateTime,
+  getDaysUntilDate,
 } from "../../utils/licensing";
 import { TrashIcon } from "../icons/Icons";
 
@@ -53,17 +54,28 @@ export const ClientCardDrawer = observer(() => {
     deleting,
   } = store;
 
-  const mergedClient = drawerClient
+  const mergedFromList = drawerClient
     ? store.mergedClients.find(
         (item) => String(item.id) === String(drawerClient.id),
-      ) || drawerClient
+      )
     : null;
 
-  const currentLicenceKey = mergedClient?.licence_key || "";
-  const currentValidUntil = mergedClient?.valid_until
-    ? formatDateOnly(mergedClient.valid_until)
-    : "";
-  const currentValidDays = mergedClient?.valid_days ?? null;
+  const registeredRecord = drawerClient
+    ? store.registeredClients.find(
+        (item) => String(item.client_id) === String(drawerClient.id),
+      )
+    : null;
+
+  const mergedClient = mergedFromList || drawerClient;
+
+  const currentLicenceKey =
+    mergedClient?.licence_key || registeredRecord?.licence_key || "";
+  const rawValidUntil =
+    mergedClient?.valid_until || registeredRecord?.valid_until || "";
+  const currentValidUntil = rawValidUntil ? formatDateOnly(rawValidUntil) : "";
+  const currentValidDays =
+    mergedClient?.valid_days ??
+    (rawValidUntil ? getDaysUntilDate(rawValidUntil) : null);
 
   const decodedPcData = decodePcData(drawerClient?.pc_data);
 
