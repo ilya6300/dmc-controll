@@ -19,6 +19,7 @@ import {
   PRINTER_MODELS,
   SCALE_MODELS,
 } from "../../constants/devices";
+import { TrashIcon } from "../icons/Icons";
 
 export const DeviceFormDrawer = observer(() => {
   const store = equipmentStore;
@@ -64,12 +65,19 @@ export const DeviceFormDrawer = observer(() => {
             {drawerMode === "edit" && drawerDeviceId != null && (
               <Button
                 variant="error"
+                aria-label={deleting ? "Удаление…" : "Удалить"}
+                title={deleting ? "Удаление…" : "Удалить"}
+                style={{ minWidth: 38, padding: "0 10px" }}
                 disabled={saving || deleting || drawerLoading}
                 onClick={() =>
-                  store.deleteSingleDevice(drawerDeviceType, drawerDeviceId)
+                  store.requestDeleteSingle(
+                    drawerDeviceType,
+                    drawerDeviceId,
+                    form.name,
+                  )
                 }
               >
-                {deleting ? "Удаление…" : "Удалить"}
+                <TrashIcon />
               </Button>
             )}
           </div>

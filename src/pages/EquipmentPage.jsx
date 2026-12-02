@@ -5,8 +5,6 @@ import {
   Button,
   Container,
   Input,
-  Layout,
-  Main,
   RadioBtn,
   Text,
   ThemeSelect,
@@ -14,6 +12,8 @@ import {
 import equipmentStore from "../stores/EquipmentStore";
 import { DEVICE_TYPES, DEVICE_TYPE_MAP } from "../constants/devices";
 import { DeviceFormDrawer } from "../components/drawer/DeviceFormDrawer";
+import { ConfirmDeleteModal } from "../components/modal/ConfirmDeleteModal";
+import { TrashIcon } from "../components/icons/Icons";
 
 export const EquipmentPage = observer(() => {
   const store = equipmentStore;
@@ -39,148 +39,128 @@ export const EquipmentPage = observer(() => {
     store.devices.length > 0 &&
     store.selectedRowKeys.length === store.devices.length;
 
-  return (
-    <Main>
-      <Layout>
-        <Container justify="between" align="center" gap={12}>
-          <Container w="auto" direction="col" gap={4}>
-            <Text variant="title">Оборудование</Text>
-            <Text variant="subt">
-              Справочник физических устройств линии ({store.devices.length})
-            </Text>
-          </Container>
+  const isInitialLoading = store.loading && !store.hasLoadedOnce;
 
-          <Container w="auto" align="center" gap={10}>
-            <ThemeSelect />
-            {store.selectedRowKeys.length > 0 && (
-              <Button
-                variant="error"
-                disabled={store.deleting}
-                onClick={store.deleteSelectedDevices}
-              >
-                {store.deleting
-                  ? "Удаление…"
-                  : `Удалить выбранные (${store.selectedRowKeys.length})`}
-              </Button>
-            )}
-            <Button
-              variant="primary"
-              onClick={() => store.openCreateDrawer("camera")}
-            >
-              + Добавить устройство
-            </Button>
-          </Container>
+  return (
+    <>
+      <Container justify="between" align="center" gap={12}>
+        <Container w="auto" direction="col" gap={4}>
+          <Text variant="title">Оборудование</Text>
+          <Text variant="subt">
+            Справочник физических устройств линии ({store.devices.length})
+          </Text>
         </Container>
 
-        <Box>
-          <Container justify="between" align="center" gap={12}>
-            <div style={{ minWidth: 260, flex: "1 1 300px", maxWidth: 420 }}>
-              <Input
-                placeholder="Поиск по наименованию…"
-                aria-label="Поиск оборудования по наименованию"
-                value={store.searchQuery}
-                onChange={(e) => store.setSearchQuery(e.target.value)}
-              />
-            </div>
+        <Container w="auto" align="center" gap={10}>
+          <ThemeSelect />
+          {store.selectedRowKeys.length > 0 && (
+            <Button
+              variant="error"
+              aria-label={`Удалить выбранные (${store.selectedRowKeys.length})`}
+              title={`Удалить выбранные (${store.selectedRowKeys.length})`}
+              style={{ minWidth: 38, padding: "0 10px" }}
+              disabled={store.deleting}
+              onClick={store.requestDeleteSelected}
+            >
+              <TrashIcon />
+            </Button>
+          )}
+          <Button
+            variant="primary"
+            onClick={() => store.openCreateDrawer("camera")}
+          >
+            + Добавить устройство
+          </Button>
+        </Container>
+      </Container>
+
+      <Box>
+        <Container justify="between" align="center" gap={12}>
+          <div style={{ minWidth: 260, flex: "1 1 300px", maxWidth: 420 }}>
+            <Input
+              placeholder="Поиск по наименованию…"
+              aria-label="Поиск оборудования по наименованию"
+              value={store.searchQuery}
+              onChange={(e) => store.setSearchQuery(e.target.value)}
+            />
+          </div>
+          <div
+            className="equipment-filter-chips"
+            onClick={(e) => {
+              if (e.target instanceof HTMLElement) {
+                e.target.blur();
+              }
+            }}
+          >
             <RadioBtn items={filterItems} />
-          </Container>
+          </div>
+        </Container>
 
-          {store.error && (
-            <div className="equipment-error-banner" role="alert">
-              {store.error}
-            </div>
-          )}
+        {store.error && (
+          <div className="equipment-error-banner" role="alert">
+            {store.error}
+          </div>
+        )}
 
-          {store.loading ? (
-            <Text variant="p">Загрузка списка оборудования…</Text>
-          ) : store.devices.length === 0 ? (
-            <Text variant="p">Устройства не найдены</Text>
-          ) : (
-            <div className="equipment-table-wrap">
-              <table className="equipment-table">
-                <thead>
-                  <tr>
-                    <th style={{ width: 40 }}>
-                      <input
-                        type="checkbox"
-                        aria-label="Выбрать все устройства"
-                        checked={allSelected}
-                        onChange={() => store.toggleSelectAll()}
-                      />
-                    </th>
-                    <th>Тип</th>
-                    <th style={{ width: 80 }}>ID</th>
-                    <th>Наименование</th>
-                    <th>Адрес (host)</th>
-                    <th>Порт</th>
-                    <th style={{ width: 170 }}>Действия</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {store.devices.map((device) => {
-                    const rowKey = store.getRowKey(device);
-                    const checked = store.isRowSelected(device);
-                    const typeMeta = DEVICE_TYPE_MAP[device.device_type];
+        {isInitialLoading ? (
+          <Text variant="p">Загрузка списка оборудования…</Text>
+        ) : !store.loading && store.devices.length === 0 ? (
+          <Text variant="p">Устройства не найдены</Text>
+        ) : store.devices.length > 0 ? (
+          <div className="equipment-table-wrap">
+            <table className="equipment-table">
+              <thead>
+                <tr>
+                  <th style={{ width: 40 }}>
+                    <input
+                      type="checkbox"
+                      aria-label="Выбрать все устройства"
+                      checked={allSelected}
+                      onChange={() => store.toggleSelectAll()}
+                    />
+                  </th>
+                  <th>Тип</th>
+                  <th style={{ width: 80 }}>ID</th>
+                  <th>Наименование</th>
+                  <th>Адрес (host)</th>
+                  <th>Порт</th>
+                </tr>
+              </thead>
+              <tbody>
+                {store.devices.map((device) => {
+                  const rowKey = store.getRowKey(device);
+                  const checked = store.isRowSelected(device);
+                  const typeMeta = DEVICE_TYPE_MAP[device.device_type];
 
-                    return (
-                      <tr
-                        key={rowKey}
-                        onClick={() => store.openEditDrawer(device)}
-                      >
-                        <td onClick={(e) => e.stopPropagation()}>
-                          <input
-                            type="checkbox"
-                            aria-label={`Выбрать ${device.name}`}
-                            checked={checked}
-                            onChange={() => store.toggleRowSelection(device)}
-                          />
-                        </td>
-                        <td>
-                          <span className="equipment-badge">
-                            {typeMeta?.label ?? device.device_type}
-                          </span>
-                        </td>
-                        <td>{device.id}</td>
-                        <td>
-                          <strong>{device.name}</strong>
-                        </td>
-                        <td>{device.host ?? "—"}</td>
-                        <td>{device.port ?? "—"}</td>
-                        <td onClick={(e) => e.stopPropagation()}>
-                          <Container w="auto" gap={8}>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => store.openEditDrawer(device)}
-                            >
-                              Открыть
-                            </Button>
-                            <Button
-                              variant="error"
-                              size="sm"
-                              disabled={store.deleting}
-                              onClick={() =>
-                                store.deleteSingleDevice(
-                                  device.device_type,
-                                  device.id,
-                                )
-                              }
-                            >
-                              Удалить
-                            </Button>
-                          </Container>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </Box>
-      </Layout>
+                  return (
+                    <tr
+                      key={rowKey}
+                      onClick={() => store.openEditDrawer(device)}
+                    >
+                      <td onClick={(e) => e.stopPropagation()}>
+                        <input
+                          type="checkbox"
+                          aria-label={`Выбрать ${device.name}`}
+                          checked={checked}
+                          onChange={() => store.toggleRowSelection(device)}
+                        />
+                      </td>
+                      <td>{typeMeta?.label ?? device.device_type}</td>
+                      <td>{device.id}</td>
+                      <td>{device.name}</td>
+                      <td>{device.host ?? "—"}</td>
+                      <td>{device.port ?? "—"}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
+      </Box>
 
       <DeviceFormDrawer />
-    </Main>
+      <ConfirmDeleteModal />
+    </>
   );
 });

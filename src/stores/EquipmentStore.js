@@ -12,9 +12,12 @@ import { validateAndPrepareDevice } from "../utils/deviceValidation";
 class EquipmentStore {
   devices = [];
   loading = false;
+  hasLoadedOnce = false;
   saving = false;
   deleting = false;
   error = null;
+
+  deleteConfirm = null; // null | { mode: "single", deviceType, id, name } | { mode: "bulk", count }
 
   searchQuery = "";
   selectedTypes = []; // empty = all types
@@ -30,10 +33,12 @@ class EquipmentStore {
   drawerError = null;
 
   _searchTimer = null;
+  _loadRequestId = 0;
 
   constructor() {
     makeAutoObservable(this, {
       _searchTimer: false,
+      _loadRequestId: false,
     });
   }
 
@@ -87,6 +92,7 @@ class EquipmentStore {
   };
 
   loadDevices = async () => {
+    const requestId = ++this._loadRequestId;
     this.loading = true;
     this.error = null;
     try {
@@ -94,21 +100,27 @@ class EquipmentStore {
         q: this.searchQuery,
         types: this.selectedTypes,
       });
+      if (requestId !== this._loadRequestId) return;
       runInAction(() => {
         this.devices = items;
+        this.hasLoadedOnce = true;
         const validKeys = new Set(items.map((d) => this.getRowKey(d)));
         this.selectedRowKeys = this.selectedRowKeys.filter((k) =>
           validKeys.has(k),
         );
       });
     } catch (err) {
+      if (requestId !== this._loadRequestId) return;
       runInAction(() => {
+        this.hasLoadedOnce = true;
         this.error = err.message || "Не удалось загрузить список оборудования";
       });
     } finally {
-      runInAction(() => {
-        this.loading = false;
-      });
+      if (requestId === this._loadRequestId) {
+        runInAction(() => {
+          this.loading = false;
+        });
+      }
     }
   };
 
@@ -251,6 +263,46 @@ class EquipmentStore {
     }
   };
 
+  requestDeleteSingle = (deviceType, id, name = "") => {
+    this.deleteConfirm = {
+      mode: "single",
+      deviceType,
+      id,
+      name: String(name || "").trim(),
+    };
+  };
+
+  requestDeleteSelected = () => {
+    if (this.selectedRowKeys.length === 0) return;
+    this.deleteConfirm = {
+      mode: "bulk",
+      count: this.selectedRowKeys.length,
+    };
+  };
+
+  cancelDelete = () => {
+    if (this.deleting) return;
+    this.deleteConfirm = null;
+  };
+
+  confirmDelete = async () => {
+    const pending = this.deleteConfirm;
+    if (!pending) return;
+
+    let ok = false;
+    if (pending.mode === "single") {
+      ok = await this.deleteSingleDevice(pending.deviceType, pending.id);
+    } else if (pending.mode === "bulk") {
+      ok = await this.deleteSelectedDevices();
+    }
+
+    if (ok) {
+      runInAction(() => {
+        this.deleteConfirm = null;
+      });
+    }
+  };
+
   deleteSingleDevice = async (deviceType, id) => {
     this.deleting = true;
     this.error = null;
@@ -268,6 +320,7 @@ class EquipmentStore {
         }
       });
       await this.loadDevices();
+      return true;
     } catch (err) {
       const msg = err.message || "Не удалось удалить устройство";
       runInAction(() => {
@@ -277,6 +330,7 @@ class EquipmentStore {
           this.error = msg;
         }
       });
+      return false;
     } finally {
       runInAction(() => {
         this.deleting = false;
@@ -285,7 +339,7 @@ class EquipmentStore {
   };
 
   deleteSelectedDevices = async () => {
-    if (this.selectedRowKeys.length === 0) return;
+    if (this.selectedRowKeys.length === 0) return false;
     this.deleting = true;
     this.error = null;
     try {
@@ -305,10 +359,12 @@ class EquipmentStore {
         this.selectedRowKeys = [];
       });
       await this.loadDevices();
+      return true;
     } catch (err) {
       runInAction(() => {
         this.error = err.message || "Не удалось удалить выбранные устройства";
       });
+      return false;
     } finally {
       runInAction(() => {
         this.deleting = false;
