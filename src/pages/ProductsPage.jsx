@@ -10,9 +10,7 @@ import {
   ThemeSelect,
 } from "@dmc/ui";
 import productsStore from "../stores/ProductsStore";
-import { PRODUCT_TYPE_MAP } from "../constants/products";
 import { ProductFormDrawer } from "../components/drawer/ProductFormDrawer";
-import { ArchiveIcon } from "../components/icons/Icons";
 
 export const ProductsPage = observer(() => {
   const store = productsStore;
@@ -135,9 +133,14 @@ export const ProductsPage = observer(() => {
                   ) : (
                     <div className="products-group-list">
                       {store.productGroups.map((group) => {
-                        const checked = store.selectedProductGroups.includes(
-                          group.id,
-                        );
+                        const groupCode =
+                          group.id === "NaN"
+                            ? "NaN"
+                            : typeof group.id === "number" && group.name
+                              ? group.name
+                              : String(group.id);
+                        const checked =
+                          store.selectedProductGroups.includes(groupCode);
                         return (
                           <label
                             key={group.id}
@@ -147,13 +150,11 @@ export const ProductsPage = observer(() => {
                               type="checkbox"
                               checked={checked}
                               onChange={() =>
-                                store.toggleProductGroupFilter(group.id)
+                                store.toggleProductGroupFilter(groupCode)
                               }
                             />
                             <span>
-                              {group.name
-                                ? `${group.name} (${group.id})`
-                                : group.id}
+                              {group.description || group.name || group.id}
                             </span>
                           </label>
                         );
@@ -183,58 +184,33 @@ export const ProductsPage = observer(() => {
                 <tr>
                   <th>GTIN</th>
                   <th>Наименование</th>
-                  <th>Тип</th>
+                  <th>Код ТНВЭД</th>
                   <th>Товарная группа</th>
-                  <th>Статус</th>
-                  <th style={{ width: 140 }}>Архивация</th>
                 </tr>
               </thead>
               <tbody>
                 {store.products.map((product) => {
-                  const isArchived = Boolean(product.archived);
-                  const isBusy = store.archivingGtin === product.gtin;
+                  const hasOwnerInn = Boolean(
+                    product.owner_inn && String(product.owner_inn).trim(),
+                  );
 
                   return (
                     <tr
                       key={product.gtin}
+                      className={
+                        hasOwnerInn ? undefined : "products-row--no-owner"
+                      }
                       onClick={() => store.openEditDrawer(product)}
                     >
                       <td className="products-mono">{product.gtin}</td>
                       <td>{product.name || "—"}</td>
-                      <td>
-                        {PRODUCT_TYPE_MAP[product.type] || product.type || "—"}
+                      <td className="products-mono">
+                        {product.tnved || "—"}
                       </td>
                       <td>
                         {product.pg
                           ? groupMap[product.pg] || product.pg
                           : "—"}
-                      </td>
-                      <td>
-                        <span
-                          className={`products-status-text ${
-                            isArchived
-                              ? "products-status-text--muted"
-                              : "products-status-text--ok"
-                          }`}
-                        >
-                          {isArchived ? "В архиве" : "Активен"}
-                        </span>
-                      </td>
-                      <td onClick={(e) => e.stopPropagation()}>
-                        <Button
-                          variant="outline"
-                          disabled={isBusy}
-                          onClick={() => store.toggleProductArchived(product)}
-                        >
-                          <ArchiveIcon />
-                          <span>
-                            {isBusy
-                              ? "…"
-                              : isArchived
-                                ? "Восстановить"
-                                : "В архив"}
-                          </span>
-                        </Button>
                       </td>
                     </tr>
                   );

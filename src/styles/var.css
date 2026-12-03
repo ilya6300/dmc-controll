@@ -27,13 +27,25 @@ body,
   margin: 0;
   padding: 0;
   min-height: 100%;
-  font-family: "Nunito Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-family: "Montserrat", sans-serif;
+}
+
+body,
+input,
+select,
+textarea,
+button,
+code,
+pre,
+table {
+  font-family: "Montserrat", sans-serif;
 }
 
 .dmc-ui-root,
 .dmc-ui-main,
 .dmc-ui-layout-shell {
   min-height: 100vh;
+  font-family: "Montserrat", sans-serif;
   background-color: var(--dmc-color-background, #ffffff);
   color: var(--dmc-color-text-primary, #1e293b);
   transition: background-color 0.2s ease, color 0.2s ease;

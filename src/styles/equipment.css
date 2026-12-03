@@ -45,6 +45,15 @@
   border-bottom: none;
 }
 
+.equipment-table tbody tr.products-row--no-owner {
+  background-color: rgba(148, 163, 184, 0.14);
+  color: var(--dmc-color-text-secondary, #64748b);
+}
+
+.equipment-table tbody tr.products-row--no-owner:hover {
+  background-color: rgba(148, 163, 184, 0.22);
+}
+
 .equipment-filter-chips .dmc-ui-radio-chip[data-active="false"]:not(:hover) {
   border-color: var(--dmc-color-chip-idle-border);
   color: var(--dmc-color-chip-idle-text);
@@ -103,6 +112,25 @@
 }
 
 .equipment-select:focus {
+  outline: none;
+  border-color: var(--main-blue-1);
+}
+
+.equipment-textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--dmc-color-border, rgba(0, 0, 0, 0.18));
+  background-color: var(--dmc-color-surface, transparent);
+  color: var(--dmc-color-text-primary, inherit);
+  font-size: 14px;
+  line-height: 1.45;
+  font-family: "Montserrat", sans-serif;
+  resize: vertical;
+}
+
+.equipment-textarea:focus {
   outline: none;
   border-color: var(--main-blue-1);
 }
@@ -177,7 +205,7 @@
   border-radius: 6px;
   border: 1px solid var(--dmc-color-border, #e2e8f0);
   background-color: var(--dmc-color-background, transparent);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: "Montserrat", sans-serif;
   font-size: 12px;
   white-space: pre-wrap;
   word-break: break-word;
@@ -338,7 +366,7 @@
 }
 
 .products-mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: "Montserrat", sans-serif;
   font-variant-numeric: tabular-nums;
 }
 

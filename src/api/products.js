@@ -41,10 +41,12 @@ export async function fetchProductGroupsInfo() {
   const list = Array.isArray(data?.supported_product_groups)
     ? data.supported_product_groups
     : [];
-  const hasNaN = list.some((item) => item?.id === "NaN");
+  const hasNaN = list.some(
+    (item) => item?.id === "NaN" || item?.name === "NaN",
+  );
   if (!hasNaN) {
     return [
-      { id: "NaN", name: "Не маркируется", description: "Без маркировки" },
+      { id: "NaN", name: "NaN", description: "Не маркируется" },
       ...list,
     ];
   }

@@ -9,6 +9,7 @@ import {
 } from "@dmc/ui";
 import productsStore from "../../stores/ProductsStore";
 import { ProductMainTab } from "./product/ProductMainTab";
+import { ProductAdditionalTab } from "./product/ProductAdditionalTab";
 import { ProductAggregatesTab } from "./product/ProductAggregatesTab";
 import { ProductControllerParamsTab } from "./product/ProductControllerParamsTab";
 import { ProductCertsTab } from "./product/ProductCertsTab";
@@ -36,6 +37,7 @@ export const ProductFormDrawer = observer(() => {
 
   const tabs = [
     { key: "main", label: "Основное" },
+    { key: "additional", label: "Дополнительно" },
     { key: "aggregates", label: `Фасовки (${store.aggregates.length})` },
     {
       key: "controllers",
@@ -65,7 +67,6 @@ export const ProductFormDrawer = observer(() => {
       onClose={store.closeDrawer}
       title={title}
       titleId="product-drawer-title"
-      w="min(840px, 95vw)"
       toolbar={<SideDrawerCloseButton onClick={store.closeDrawer} />}
       footer={
         <Container justify="end" align="center" gap={8}>
@@ -114,6 +115,7 @@ export const ProductFormDrawer = observer(() => {
             </div>
 
             {currentTab === "main" && <ProductMainTab />}
+            {currentTab === "additional" && <ProductAdditionalTab />}
             {currentTab === "aggregates" && <ProductAggregatesTab />}
             {currentTab === "controllers" && <ProductControllerParamsTab />}
             {currentTab === "certs" && <ProductCertsTab />}

@@ -27,7 +27,7 @@ export class ErrorBoundary extends React.Component {
             padding: 24,
             maxWidth: 720,
             margin: "32px auto",
-            fontFamily: "system-ui, -apple-system, sans-serif",
+            fontFamily: "Montserrat, sans-serif",
             color: "#1e293b",
             backgroundColor: "#fff5f5",
             border: "1px solid #df2727",

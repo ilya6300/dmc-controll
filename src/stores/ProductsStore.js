@@ -141,8 +141,10 @@ class ProductsStore {
   get productGroupMap() {
     const map = {};
     this.productGroups.forEach((g) => {
-      if (g && g.id !== undefined) {
-        map[g.id] = g.name || g.description || g.id;
+      if (g && (g.id !== undefined || g.name !== undefined)) {
+        const label = g.description || g.name || g.id;
+        if (g.id !== undefined) map[g.id] = label;
+        if (g.name) map[g.name] = label;
       }
     });
     return map;
@@ -228,7 +230,7 @@ class ProductsStore {
       fetchCodeGeneratorsLookup(),
       fetchFactoryNumbers(),
     ]);
-
+    console.log('!groupsRes', groupsRes)
     runInAction(() => {
       if (groupsRes.status === "fulfilled") {
         this.productGroups = groupsRes.value;
@@ -716,7 +718,16 @@ class ProductsStore {
         this.drawerError = allSubErrors[0];
       } else {
         this.drawerError = "Проверьте правильность заполнения полей";
-        this.activeDrawerTab = "main";
+        const mainErrorKeys = new Set([
+          "gtin",
+          "name",
+          "lifetime",
+          "assortment_number",
+        ]);
+        const hasMainError = Object.keys(scalarResult.errors).some((k) =>
+          mainErrorKeys.has(k),
+        );
+        this.activeDrawerTab = hasMainError ? "main" : "additional";
       }
       return false;
     }
